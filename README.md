@@ -211,6 +211,22 @@ npm test
 
 See [watchtower/README.md](watchtower/README.md) for its alternative Foundry workflow. The root CI does not run either watchtower test suite.
 
+## Implementations: 8415wallet V3
+
+8415wallet is an application-layer wallet that consumes ERC-8415. It is not part of this proposal, and nothing in it changes the standard.
+
+Its V3 release adds a **linked mode** beside the existing standalone wallet. A token can keep moving A → B → C → D while each sale ("leg") keeps its own accepted conditions, its own completion rule and its own route for returns and refunds. The standard deliberately leaves these commercial rules out of scope; V3 builds them beside the standard's reads without changing them.
+
+- **Separate records.** Token transfers, admitted register history, active responsibility and payment records are kept apart. An open settlement gap (`openGapOf`) is never treated as an obligation, and finality (`isFinalAsOf`) is shown separately from commercial completion.
+- **Per-leg identity.** Every leg has its own ID and sequence position; an address is never used as a leg ID, so A → B → A → C contains two distinct occurrences of A.
+- **Completion rule.** A leg S → B is complete when both the current on-chain owner and the admitted register holder (`holderAsOf`) have reached B or a later position in the same transfer sequence. Ordinary register lag never creates a rejection.
+- **Rolling window.** Completed legs detach from the front while new legs are appended, so the token never has to stop trading. A detached leg stays readable as detached, and its ID is never reused.
+- **Returns and refunds.** If an unresolved upstream leg fails, the return travels back along the actual path (D → C → B → A), and each original payer is refunded from its own escrow. Payment is optional: the responsibility controls work without it.
+
+The wallet runs as a Beta on testnets, with desktop and mobile Web in six languages (English, Simplified Chinese, Traditional Chinese, French, Spanish, Japanese). It does not determine legal ownership, is not a security audit, and has no matching engine, order book, central clearing operator or bridge. Testnet evidence for the linked-mode journeys will be published separately.
+
+Wallet: https://8415wallet.com
+
 ## Feedback
 
 Feedback is welcome on:
